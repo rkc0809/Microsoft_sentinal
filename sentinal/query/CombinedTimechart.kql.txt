@@ -1,0 +1,11 @@
+Syslog_CL
+| extend CleanMessage = replace_regex(Message, @"#033\[[0-9;]*m", "")
+| extend LogType = 
+    case(
+        CleanMessage contains "Calculated price", "Price Calculation",
+        CleanMessage contains "keepalive", "Keepalive",
+        CleanMessage contains "error" or CleanMessage contains "failed", "System Error",
+        "Other"
+    )
+| summarize Count = count() by bin(TimeGenerated, 1m), LogType
+| render timechart
