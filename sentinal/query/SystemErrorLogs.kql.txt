@@ -1,0 +1,6 @@
+Syslog_CL
+| extend CleanMessage = replace_regex(Message, @"#033\[[0-9;]*m", "")
+| where CleanMessage contains "error" or CleanMessage contains "failed"
+| project TimeGenerated, Computer, CleanMessage
+| sort by TimeGenerated desc
+| take 50
